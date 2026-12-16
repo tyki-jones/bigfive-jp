@@ -1,6 +1,6 @@
 # Big Five JP: Roadmap
 
-Draft for discussion. Last updated: 2026-11-15.
+Draft for discussion. Last updated: 2026-12-14.
 
 ## Vision
 
@@ -21,7 +21,7 @@ What this means in practice:
 
 - Live on Vercel (`…vercel.app`). Survey, results page with narratives, share button.
 - Question set **v2** live: 60 original questions, 3 sub-traits per trait, 6 reversed per trait.
-- Every response saves individual answers, question set and page times.
+- Every response saves individual answers, question set, page times, gender and age range.
 - Scores still use the Saito (2001) averages, which were measured on different questions → percentiles are approximate.
 - Known gaps: anyone with the public key can read all responses; no sitemap / robots / `lang="ja"`;
   results pages could be indexed by Google; 163 narratives contain banned comparison phrases.
@@ -29,6 +29,16 @@ What this means in practice:
 ## Phases
 
 Each phase depends on the one before it. Within a phase, the order is the suggested order.
+
+### Before Phase 0: Content additions (in progress)
+
+1. **Guide pages** (`/guide/…`), written by hand: What is the Big Five?, one page per trait, Compared to the MBTI.
+   Text lives in `content/guide/*.md`. These are also the Phase 2 content pages.
+2. **Catchphrases** for all 3,125 results, shown as 「あなたは、「…」です」 on the results page.
+   Prompt: `scripts/catchphrases_prompt.md`; task: `scripts/claude-catchphrase-task.md`. Needs a `catchphrase` column.
+3. **"Understand this person" slider page:** five sliders (5 levels each = the 3,125 combinations) showing a
+   third-person description. Decision: **convert the existing overviews** (あなた → この人, grammar fixed),
+   not a new writing run. Shows the catchphrase as 「この人は「…」です」.
 
 ### Phase 0: Make the live site safe (now, before promoting it)
 
@@ -85,7 +95,6 @@ Each phase depends on the one before it. Within a phase, the order is the sugges
 |---|---|---|
 | Main goal for the next 6 months | Traffic / accuracy research / revenue | Order of Phases 2–5 |
 | Own domain? | `.com` (~¥2,000/yr) / `.jp` (~¥4,000/yr) / stay on `vercel.app` | Phase 0 step 3, ads approval |
-| Collect age group / gender? | Yes (optional fields) / No | Norms by group, sanity checks; adds questions |
 | When to add ads | At a traffic threshold / never / from the start | Phase 5, hosting cost |
 
 ## Data milestones

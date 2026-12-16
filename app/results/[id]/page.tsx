@@ -4,7 +4,9 @@ import type { Trait, TraitLevel } from '../../lib/config'
 import { rawToPercentile } from '../../lib/scoring'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import ShareSection from './ShareSection'
+import { GUIDES, isVisible } from '../../guide/guides'
 
 export const metadata: Metadata = {
   title: 'あなたの診断結果',
@@ -67,6 +69,11 @@ function toParagraphs(text: string): string[] {
   return text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
 }
 
+function traitGuide(trait: Trait) {
+  const guide = GUIDES.find(g => g.slug === trait)
+  return guide && isVisible(guide) ? guide : null
+}
+
 function getBarColor(percentile: number): string {
   if (percentile >= 90) return '#1D9E75'
   if (percentile >= 67) return '#4BB896'
@@ -110,9 +117,16 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
               <div key={trait}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
                   <div>
-                    <span style={{ fontSize: '16px', fontWeight: '500', color: '#2C2C2A' }}>
-                      {TRAIT_LABELS_JP[trait]}
-                    </span>
+                    {/* Links to the trait's guide page once it is published */}
+                    {traitGuide(trait) ? (
+                      <Link href={`/guide/${trait}`} style={{ fontSize: '16px', fontWeight: '500', color: '#2C2C2A', textDecoration: 'underline', textDecorationColor: '#C4C4BC', textUnderlineOffset: '4px' }}>
+                        {TRAIT_LABELS_JP[trait]}
+                      </Link>
+                    ) : (
+                      <span style={{ fontSize: '16px', fontWeight: '500', color: '#2C2C2A' }}>
+                        {TRAIT_LABELS_JP[trait]}
+                      </span>
+                    )}
                     <span style={{ fontSize: '12px', color: '#888', marginLeft: '10px' }}>
                       {LEVEL_LABELS_JP[level]}
                     </span>

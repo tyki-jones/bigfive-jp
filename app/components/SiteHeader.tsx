@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { GUIDES, isVisible } from '../guide/guides'
 
 // Height of the site header. Other sticky elements (e.g. the survey progress bar) sit below it.
 export const SITE_HEADER_HEIGHT = 48
@@ -15,6 +16,7 @@ export default function SiteHeader() {
         height: `${SITE_HEADER_HEIGHT}px`,
         display: 'flex',
         alignItems: 'center',
+        justifyContent: 'space-between',
         padding: '0 20px',
         background: '#FAFAF8',
       }}
@@ -32,6 +34,12 @@ export default function SiteHeader() {
       >
         BIG FIVE JP
       </Link>
+      {/* Shown once at least one guide page is published */}
+      {GUIDES.some(isVisible) && (
+        <Link href="/guide" style={{ fontSize: '13px', color: '#5F5E5A', textDecoration: 'none' }}>
+          ガイド
+        </Link>
+      )}
     </header>
   )
 }

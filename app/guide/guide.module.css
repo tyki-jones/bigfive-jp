@@ -1,0 +1,155 @@
+.main {
+  flex: 1;
+  background: #FAFAF8;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+}
+
+.draftNote {
+  font-size: 12px;
+  color: #8A5A00;
+  background: #FFF4DB;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 24px;
+}
+
+/* Text written in content/guide/*.md */
+.article {
+  color: #444441;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.article h1 {
+  font-size: 24px;
+  font-weight: 500;
+  color: #2C2C2A;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.article h2 {
+  font-size: 18px;
+  font-weight: 500;
+  color: #2C2C2A;
+  margin: 48px 0 16px;
+  padding-top: 32px;
+  border-top: 0.5px solid #E8E8E4;
+}
+
+.article h3 {
+  font-size: 16px;
+  font-weight: 500;
+  color: #2C2C2A;
+  margin: 32px 0 12px;
+}
+
+.article p {
+  margin-bottom: 16px;
+}
+
+.article ul,
+.article ol {
+  margin: 0 0 16px;
+  padding-left: 1.5em;
+}
+
+.article ul { list-style: disc; }
+.article ol { list-style: decimal; }
+
+.article li {
+  margin-bottom: 6px;
+}
+
+.article strong {
+  font-weight: 600;
+  color: #2C2C2A;
+}
+
+.article a {
+  color: #1D9E75;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article blockquote {
+  border-left: 2px solid #1D9E75;
+  padding-left: 12px;
+  color: #5F5E5A;
+  margin: 0 0 16px;
+}
+
+/* Tables scroll sideways on narrow screens instead of widening the page */
+.article table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.article th,
+.article td {
+  border: 1px solid #E8E8E4;
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.article th {
+  background: #F1F1EC;
+  font-weight: 500;
+  color: #2C2C2A;
+}
+
+/* Bottom of each guide page */
+.footer {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 0.5px solid #E8E8E4;
+}
+
+.footerTitle {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 12px;
+}
+
+.guideList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.guideList li {
+  border-bottom: 0.5px solid #E8E8E4;
+}
+
+.guideList a {
+  display: block;
+  padding: 14px 0;
+  font-size: 15px;
+  color: #2C2C2A;
+  text-decoration: none;
+}
+
+.guideDescription {
+  display: block;
+  font-size: 13px;
+  color: #888;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 32px;
+  font-size: 14px;
+  color: #1D9E75;
+  text-decoration: none;
+}
