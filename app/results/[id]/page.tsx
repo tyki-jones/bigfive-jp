@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { supabase } from '../../lib/supabase'
 import { TRAITS, TRAIT_LABELS_JP, LEVEL_LABELS_JP } from '../../lib/config'
 import type { Trait, TraitLevel } from '../../lib/config'
@@ -36,6 +37,7 @@ async function getResponse(id: string): Promise<Response | null> {
 }
 
 type Narrative = {
+  catchphrase: string | null
   overview: string
   life_advice: string
   career: string
@@ -44,7 +46,7 @@ type Narrative = {
 }
 
 // Display order and headings for the narrative sections.
-const NARRATIVE_SECTIONS: { field: keyof Narrative; title: string }[] = [
+const NARRATIVE_SECTIONS: { field: Exclude<keyof Narrative, 'catchphrase'>; title: string }[] = [
   { field: 'overview', title: 'あなたの人物像' },
   { field: 'life_advice', title: '人生と日常' },
   { field: 'career', title: '仕事・キャリア' },
@@ -56,7 +58,7 @@ const NARRATIVE_SECTIONS: { field: keyof Narrative; title: string }[] = [
 async function getNarrative(combinationKey: string): Promise<Narrative | null> {
   const { data, error } = await supabase
     .from('narratives')
-    .select('overview, life_advice, career, romance, overall_advice')
+    .select('catchphrase, overview, life_advice, career, romance, overall_advice')
     .eq('combination_key', combinationKey)
     .maybeSingle()
 
@@ -69,17 +71,15 @@ function toParagraphs(text: string): string[] {
   return text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
 }
 
+// Splits a catchphrase where a line may break: after hiragana, before the next
+// kanji or katakana. Without this, phones break lines in the middle of words.
+function toPhraseChunks(text: string): string[] {
+  return text.split(/(?<=[ぁ-ん])(?=[一-龠々ァ-ヴ])/)
+}
+
 function traitGuide(trait: Trait) {
   const guide = GUIDES.find(g => g.slug === trait)
   return guide && isVisible(guide) ? guide : null
-}
-
-function getBarColor(percentile: number): string {
-  if (percentile >= 90) return '#1D9E75'
-  if (percentile >= 67) return '#4BB896'
-  if (percentile >= 34) return '#888'
-  if (percentile >= 11) return '#B4B2A9'
-  return '#C4C4BC'
 }
 
 export default async function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -101,53 +101,69 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   return (
     <main style={{ flex: 1, background: '#FAFAF8' }}>
 
-      <div style={{ maxWidth: '640px', margin: '0 auto', padding: '40px 20px' }}>
-        <h1 style={{ fontSize: '24px', fontWeight: '500', color: '#2C2C2A', marginBottom: '8px' }}>
-          あなたの診断結果
-        </h1>
-        <p style={{ fontSize: '14px', color: '#888', marginBottom: '40px', lineHeight: '1.6' }}>
-          以下はあなたのビッグファイブ性格診断の結果です。各特性のスコアは日本人の平均と比較した百分位数で表されています。
-        </p>
+      <div style={{ maxWidth: '640px', margin: '0 auto', padding: '24px 20px 40px' }}>
+        {/* First screen: catchphrase and all five traits, sized to fit one phone screenshot */}
+        <div style={{ width: '32px', height: '3px', background: '#1D9E75', marginBottom: '11px' }} />
+        {narrative?.catchphrase ? (
+          <>
+            <p style={{ fontSize: '12px', fontWeight: '600', letterSpacing: '0.08em', color: '#14604A', marginBottom: '16px' }}>
+              診断結果
+            </p>
+            {/* Stored without the surrounding 「あなたは、「…」です」 */}
+            <h1 style={{ fontSize: '15px', fontWeight: '400', color: '#666', lineHeight: '1.6', marginBottom: '36px' }}>
+              あなたは、
+              <span style={{ display: 'block', margin: '4px 0', fontSize: 'min(26px, 7vw)', fontWeight: '600', lineHeight: '1.55', color: '#2C2C2A', textIndent: '-0.5em', textWrap: 'balance', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+                「{toPhraseChunks(narrative.catchphrase).map((chunk, i) => (
+                  <Fragment key={i}>{i > 0 && <wbr />}{chunk}</Fragment>
+                ))}」
+              </span>
+              です
+            </h1>
+          </>
+        ) : (
+          <h1 style={{ fontSize: '24px', fontWeight: '500', color: '#2C2C2A', marginBottom: '40px' }}>
+            あなたの診断結果
+          </h1>
+        )}
 
-        {/* Trait scores */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+        {/* Trait scores: a dot marks the position, the tick marks the 50th percentile */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {TRAITS.map(trait => {
             const { percentile, level } = scores[trait]
             return (
               <div key={trait}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <div>
                     {/* Links to the trait's guide page once it is published */}
                     {traitGuide(trait) ? (
-                      <Link href={`/guide/${trait}`} style={{ fontSize: '16px', fontWeight: '500', color: '#2C2C2A', textDecoration: 'underline', textDecorationColor: '#C4C4BC', textUnderlineOffset: '4px' }}>
+                      <Link href={`/guide/${trait}`} style={{ fontSize: '15px', fontWeight: '600', color: '#2C2C2A', textDecoration: 'underline', textDecorationColor: '#C4C4BC', textUnderlineOffset: '4px' }}>
                         {TRAIT_LABELS_JP[trait]}
                       </Link>
                     ) : (
-                      <span style={{ fontSize: '16px', fontWeight: '500', color: '#2C2C2A' }}>
+                      <span style={{ fontSize: '15px', fontWeight: '600', color: '#2C2C2A' }}>
                         {TRAIT_LABELS_JP[trait]}
                       </span>
                     )}
-                    <span style={{ fontSize: '12px', color: '#888', marginLeft: '10px' }}>
+                    <span style={{ fontSize: '12px', color: '#777', marginLeft: '10px' }}>
                       {LEVEL_LABELS_JP[level]}
                     </span>
                   </div>
-                  <span style={{ fontSize: '14px', color: '#888' }}>
-                    {percentile}パーセンタイル
+                  <span style={{ fontSize: '16px', color: '#2C2C2A', fontVariantNumeric: 'tabular-nums' }}>
+                    {percentile}
+                    <span style={{ fontSize: '11px', color: '#777', marginLeft: '3px' }}>パーセンタイル</span>
                   </span>
                 </div>
-                <div style={{ height: '6px', background: '#E8E8E4', borderRadius: '3px' }}>
-                  <div style={{
-                    height: '100%',
-                    width: `${percentile}%`,
-                    background: getBarColor(percentile),
-                    borderRadius: '3px',
-                    transition: 'width 0.8s ease',
-                  }} />
+                <div aria-hidden style={{ position: 'relative', height: '1px', background: '#C9C9C1', margin: '13px 0 6px' }}>
+                  <div style={{ position: 'absolute', left: '50%', top: '-4px', width: '1px', height: '9px', background: '#A5A59D' }} />
+                  <div style={{ position: 'absolute', left: `${percentile}%`, top: '-6px', width: '13px', height: '13px', marginLeft: '-6.5px', borderRadius: '50%', background: '#1D9E75' }} />
                 </div>
               </div>
             )
           })}
         </div>
+        <p style={{ fontSize: '11px', color: '#777', marginTop: '22px', lineHeight: '1.6' }}>
+          パーセンタイル：日本人100人を低い順に並べたときの位置
+        </p>
 
         {/* Narrative */}
         {narrative && (
