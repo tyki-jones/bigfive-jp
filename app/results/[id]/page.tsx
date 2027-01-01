@@ -77,6 +77,16 @@ function toPhraseChunks(text: string): string[] {
   return text.split(/(?<=[ぁ-ん])(?=[一-龠々ァ-ヴ])/)
 }
 
+// The closing words that name the person: 〇〇者, or for phrases ending in 人 the
+// words describing them (中庸の人, 慎み深い人), since 人 alone says nothing.
+const CATCHPHRASE_ENDING =
+  /(?:(?:働き|しっかり)者|(?:あり)?(?:[一-龠々ァ-ヴ]+[いきぎしじちびみりえけげめれ])*[一-龠々ァ-ヴ]+[ぁ-ん]+人|[一-龠々ァ-ヴ]+)$/
+
+function splitCatchphrase(text: string): { lead: string; ending: string } {
+  const ending = text.match(CATCHPHRASE_ENDING)?.[0] ?? ''
+  return { lead: text.slice(0, text.length - ending.length), ending }
+}
+
 function traitGuide(trait: Trait) {
   const guide = GUIDES.find(g => g.slug === trait)
   return guide && isVisible(guide) ? guide : null
@@ -97,6 +107,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   })
 
   const narrative = await getNarrative(response.combination_key)
+  const catchphrase = narrative?.catchphrase ? splitCatchphrase(narrative.catchphrase) : null
 
   return (
     <main style={{ flex: 1, background: '#FAFAF8' }}>
@@ -104,7 +115,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
       <div style={{ maxWidth: '640px', margin: '0 auto', padding: '24px 20px 40px' }}>
         {/* First screen: catchphrase and all five traits, sized to fit one phone screenshot */}
         <div style={{ width: '32px', height: '3px', background: '#1D9E75', marginBottom: '11px' }} />
-        {narrative?.catchphrase ? (
+        {catchphrase ? (
           <>
             <p style={{ fontSize: '12px', fontWeight: '600', letterSpacing: '0.08em', color: '#14604A', marginBottom: '16px' }}>
               診断結果
@@ -112,10 +123,11 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             {/* Stored without the surrounding 「あなたは、「…」です」 */}
             <h1 style={{ fontSize: '15px', fontWeight: '400', color: '#666', lineHeight: '1.6', marginBottom: '36px' }}>
               あなたは、
-              <span style={{ display: 'block', margin: '4px 0', fontSize: 'min(26px, 7vw)', fontWeight: '600', lineHeight: '1.55', color: '#2C2C2A', textIndent: '-0.5em', textWrap: 'balance', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-                「{toPhraseChunks(narrative.catchphrase).map((chunk, i) => (
-                  <Fragment key={i}>{i > 0 && <wbr />}{chunk}</Fragment>
-                ))}」
+              <span style={{ display: 'block', margin: '4px 0', fontSize: 'min(26px, 7vw)', fontWeight: '400', lineHeight: '1.55', color: '#2C2C2A', textIndent: '-0.5em', textWrap: 'balance', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+                「{toPhraseChunks(catchphrase.lead).map((chunk, i) => (
+                  <Fragment key={i}>{chunk}<wbr /></Fragment>
+                ))}
+                <span style={{ fontWeight: '700', color: '#1D9E75', whiteSpace: 'nowrap' }}>{catchphrase.ending}</span>」
               </span>
               です
             </h1>
